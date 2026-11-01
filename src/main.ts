@@ -1,0 +1,16 @@
+import '@visuallyjs/browser-ui/css/visuallyjs.css';
+import './erd.css';
+import './layout.css';
+import { createDiagram, attachDiagramPalette, ControlsComponent, SvgExportComponent } from '@visuallyjs/browser-ui';
+import options from './render-options';
+import { attachInspector } from './inspector';
+import { erdShapes } from './erd-shapes';
+import { isNode } from '@visuallyjs/browser-ui';
+const root = document.querySelector<HTMLElement>('#app')!;
+root.className = 'diagram-app';
+root.innerHTML = '<aside class="palette-pane"><div id="palette"></div></aside><section class="canvas-pane"><div id="canvas"></div><div id="controls"></div><div id="exports"></div></section><aside id="inspector"></aside>';
+const diagram = createDiagram(document.querySelector<HTMLElement>('#canvas')!, options as any, {});
+attachDiagramPalette(diagram, document.querySelector<HTMLElement>('#palette')!, { preparedShapes: erdShapes, showLabels: true } as any);
+new ControlsComponent(document.querySelector<HTMLElement>('#controls')!, diagram.$ui);
+attachInspector(diagram, document.querySelector<HTMLElement>('#inspector')!, (options as any).edges?.propertyMappings ?? [], obj => isNode(obj) ? '<label>Label<input type="text" vjs-att="label"/></label><div>Type: ' + obj.type + '</div><label>Fill Color<vjs-color vjs-att="fill"/></label><label>Outline Color<vjs-color vjs-att="outline"/></label>' : undefined);
+diagram.load({ url: '/dataset.json' });
